@@ -11,3 +11,38 @@ html.fce-large .word-card{width:280px}
 html.fce-large .review-table>div{grid-template-columns:1fr 90px 2fr 40px}
 @media(max-width:900px){html.fce-large .practice-grid{grid-template-columns:1fr}}
 @media(max-width:560px){html.fce-large{font-size:17.5px}html.fce-large .review-table>div{grid-template-columns:1fr 60px 1.5fr 32px}}
+
+/* FCE text-only reading view with click-to-look-up words and phrases */
+.text-source{display:grid;gap:18px}
+.text-source-tip{margin:0;padding:10px 14px;border-radius:12px;background:#edf7f2;color:var(--teal-dark);font-size:.9rem}
+.text-source-tip .tip-word{text-decoration:underline 2px #8fcabb;text-underline-offset:4px}
+.text-source-tip .tip-phrase{text-decoration:underline 2px #e0b453;text-underline-offset:4px;background:#fbf4e2;padding:0 3px;border-radius:3px}
+.text-page{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 28px;line-height:1.9;color:#26403e;font-family:Georgia,"Times New Roman",serif;font-size:1.06rem}
+.text-page p{margin:0 0 14px}
+.text-page .tx-part{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;color:#6c8985;margin:0 0 6px}
+.text-page .tx-part+p{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:.95rem;color:#4b605e;background:#f4f7f2;border-radius:10px;padding:10px 14px}
+.text-page .tx-title{font-size:1.8rem;line-height:1.2;text-align:center;margin:22px 0 6px;color:var(--teal-dark)}
+.text-page .tx-lead{text-align:center;font-style:italic;color:#4b605e;margin-bottom:20px}
+.text-page .tx-sub{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:1rem;margin:20px 0 6px;color:#fff;background:#4f6866;padding:6px 12px;border-radius:8px}
+.text-page .tx-list{margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--mint);background:#fafcf9;border-radius:0 10px 10px 0}
+.text-page .tx-list p{margin:0 0 6px}
+.text-page .tx-q{margin-top:10px !important;font-weight:600}
+.text-page .tx-num{display:inline-block;min-width:28px;color:var(--teal)}
+.text-page .tx-opt{padding-left:30px;text-indent:-18px}
+.text-page .tx-opt b{color:var(--teal-dark);margin-right:6px}
+.gap-box{display:inline-block;min-width:54px;margin:0 4px;padding:0 8px;border:1px solid #9fb3ad;border-radius:6px;background:#e6ece8;font-family:Inter,Arial,sans-serif;font-weight:800;font-size:.85rem;text-align:left;color:var(--teal-dark);line-height:1.6}
+.line-ref{display:inline-block;margin:0 4px;padding:0 6px;border-radius:999px;background:#fbf1da;color:#8a6414;font-family:Inter,Arial,sans-serif;font-size:.72rem;font-weight:800;font-style:normal;vertical-align:1px}
+.lk{display:inline;font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;line-height:inherit;text-align:inherit;text-indent:0;text-decoration:underline 2px #8fcabb;text-underline-offset:4px;border-radius:3px;-webkit-tap-highlight-color:transparent}
+.lk:hover,.lk.active{background:#d8eee7;text-decoration-color:var(--teal)}
+.lk-p{text-decoration-color:#e0b453;background:#fbf4e2}
+.lk-p:hover,.lk-p.active{background:#f6e2b0;text-decoration-color:#b8811a}
+.word-card .wc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.word-card .wc-say,.review-table .say{border:0;background:rgba(255,255,255,.14);color:inherit;border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1rem;flex:none}
+.review-table .say{background:#e2f3ec;width:28px;height:28px;font-size:.85rem}
+.word-card .wc-base{display:block;color:#9fd5cc;font-size:.8rem}
+.word-card .wc-pos{display:inline-block;margin:6px 0 0;margin-left:0;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.14);color:#cdeee6;font-size:.8rem}
+.word-card .wc-def{margin:8px 0 0;font-size:.98rem;color:#e8f5f1}
+.word-card .wc-zh{margin:4px 0 0;font-size:1.15rem;font-weight:700;color:#fff}
+.word-card{width:290px}
+@media(max-width:560px){.text-page{padding:16px;font-size:1rem}.text-page .tx-title{font-size:1.45rem}}
+html.fce-large .word-card{width:300px}

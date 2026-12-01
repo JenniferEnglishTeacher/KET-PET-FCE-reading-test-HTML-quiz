@@ -1,0 +1,27 @@
+## Part 6
+You are going to read an article about the discovery of a new basic taste. Six sentences have been removed from the article. Choose from the sentences A–G the one which fits each gap (37–42). There is one extra sentence which you do not need to use.
+
+# A new taste
+> Scientists believe they have found a new basic taste – beyond sour, sweet, salty, bitter and umami.
+
+For hundreds of years, scientists have known about four basic, or ‘primary’ tastes: sour, sweet, salty and bitter. More recently, a Japanese chemist discovered a fifth primary taste, a savoury taste called umami. And now, researchers believe they have even found a sixth primary taste, and this may well affect the way in which we think about our food.
+
+We experience the five distinct tastes because they react with our taste buds, the sensory organs in our mouths that allow us to distinguish between different tastes. There are thousands of these taste buds on the human tongue and all around the inside of our mouths. So, how we experience a mouthful of food really does depend on how the chemicals in the food affect our taste buds. Scientists now believe that fat may affect our taste buds in a similar way to other tastes, such as sour and sweet. We’ve known for some time that taste buds recognise fat. Scientists have, therefore, speculated that fat may produce a taste of its own which is distinguishable from the five other primary tastes. [[37]]
+
+The researchers conducted two experiments. [[38]] In the first, participants were given liquids that had one of six different tastes: sweet, salty, sour, bitter, umami and fatty. They were then asked to sort them into groups, as they believed were necessary. The participants had little trouble identifying sweet, salty and sour as unique tastes, but, interestingly, they put the remaining three all together into a single, separate group.
+
+The researchers then took things a stage further. [[39]] In the next experiment, they only gave participants solutions containing the three remaining tastes, and this time the participants had no difficulty separating them into three distinct groups. ‘It was really very telling,’ said Mattes, one of the scientists. ‘We already knew that people have a taste receptor for fatty acids; now we know that it’s a distinguishable taste.’
+
+Fat, as everyone experiences it, is made up of three fatty acids. The combination of the three gives fat the creaminess we associate with it. The kind of fat Mattes is talking about is actually only in one of those three fatty acids. It’s the one that gives us the taste that is unique to fat. A primary taste can only be called that if it shares no characteristics with the other primary tastes. The fact that people can so easily recognise fat as a different kind of taste is evidence that it is another primary taste. When you eat a food that contains fat, you don’t immediately perceive the taste produced by this particular fatty acid. [[40]]
+
+As a taste on its own, fat is pretty unappealing. ‘It’s very harsh,’ said Mattes. ‘It doesn’t taste good.’ But then, neither do some of the other primary tastes, such as bitter or sour. However, when added to other ingredients, it contributes greatly to the appeal of food, as is the case when it is used in combination with cocoa beans to make chocolate, for example. Many things are unpleasant in isolation, in fact. [[41]]
+
+The impact of Mattes’ research could extend well beyond the reach of his lab, to what appears on our plates. [[42]] ‘Understanding this could have huge implications for the food industry,’ he said. ‘If food manufacturers begin to concentrate on the flavour of fat as well as the creamy texture of it in our mouths, our food might actually start to taste better.’
+
+A Fat is a perfect example of this.
+B There isn’t a firm agreement about what characteristics are necessary.
+C That’s when a clear division surfaced.
+D Now there’s evidence that it does.
+E But it’s there, and it’s distinct.
+F And, more specifically, it may affect how it tastes.
+G This was to find out whether fat could be another of the basic tastes.

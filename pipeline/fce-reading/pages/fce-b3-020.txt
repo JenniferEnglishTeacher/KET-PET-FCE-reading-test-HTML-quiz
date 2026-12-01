@@ -1,0 +1,27 @@
+## Part 6
+You are going to read an article about some seals that are using technology to their advantage. Six sentences have been removed from the article. Choose from the sentences A–G the one which fits each gap (37–42). There is one extra sentence which you do not need to use.
+
+# Clever seals
+> Scientists believe some seals have discovered a new way to hunt for fish.
+
+Tiny electronic devices attached to wild animals have become an increasingly common way for scientists to study those that are difficult to locate and follow on a day-to-day basis. The devices, known as ‘acoustic tags’, send out signals in the form of sound waves that the human ear cannot hear. The animals to which they are attached cannot hear them either, so are not disturbed by them. However, now it seems that clever seals are using them to their advantage to catch fish!
+
+This finding was revealed in a recent study published by a team of researchers from the University of St. Andrews in Scotland. [[37]] Previous research by another team had also indicated that while the sounds produced by acoustic tags could not be heard by the fish they were attached to, other animals that hunted the fish, like seals and sea lions, were able to detect the signal quite easily.
+
+To verify if that was true, the St. Andrews University researchers selected a group of ten young grey seals that had been born in captivity and never lived in the wild. This meant that the marine animals had never encountered the ocean. [[38]] The researchers placed the seals one at a time inside a pool that contained 20 boxes, only two of which contained fish – one with tags and the other without.
+
+Each seal was allowed to enter the pool on a number of occasions to explore the boxes. In order to ensure that the seals were not depending on their memory, the fish were randomly moved to different boxes each time. There was initially no difference in the amount of time it took the seals to discover the tagged and untagged fish. [[39]]
+
+What was even more interesting was that the more ‘experienced’ the seals became, the more frequently they visited the box containing the tagged fish. [[40]]
+
+To confirm that the animals were in fact making use of the tags, the researchers conducted a second experiment using two boxes – one containing pieces of fish and the other just acoustic tags. [[41]]
+
+While this experiment involved only seals, the researchers believe that other marine mammals may also be using the information to avoid predators. They are worried that sharks, for example, which have been tagged by scientists may be negatively affected, as the signals emitted by the acoustic tags could warn smaller animals of their presence and so prevent the sharks from catching their prey. Apart from messing up nature’s food chain, another potential concern relating to the use of acoustic tags has arisen. [[42]] Now that the secret is out, scientists will have to come up with another innovative way to conduct their studies – one that cannot be detected by clever marine animals.
+
+A Nor had they been exposed to any kind of acoustic tag.
+B It is that the conclusions reached by previous fish studies may not be reliable.
+C This suggested that the seals had indeed figured out how to use the acoustic signals to their advantage.
+D Nevertheless, this behaviour led the team to doubt whether their theory was correct.
+E They had become interested in the idea that the tags might be having unexpected effects.
+F Sure enough, the seals all went to the one that was sending out signals.
+G However, after they had been in the pool a few times, they started locating the tagged fish much faster.

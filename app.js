@@ -2,6 +2,26 @@
   const exams = window.READING_EXAMS || [];
   const listeningTests = window.LISTENING_TESTS || [];
   const dict = window.READING_GLOSSARY || {};
+  const fceHtml = window.FCE_PAGE_HTML || {};
+  const fceLex = window.FCE_LEXICON || {};
+  const fcePhr = window.FCE_PHRASES || {};
+  const pageKey = img => String(img || "").split("/").pop().replace(/\.\w+$/, "");
+  const fceEntry = id => {
+    const [type, key, idx] = String(id).split("|");
+    if (type === "p") { const e = fcePhr[key]; return e ? {word:key, pos:e[0], def:e[1], zh:e[2], phrase:true} : null; }
+    const senses = fceLex[key]; if (!senses) return null;
+    const e = senses[+idx || 0] || senses[0];
+    return {word:key, pos:e[0], def:e[1], zh:e[2]};
+  };
+  let voice = null;
+  const pickVoice = () => { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; };
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  const speak = text => {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : "en-GB"; if (voice) u.voice = voice; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  };
   const app = document.querySelector("#app");
   const resetButton = document.querySelector("#resetCurrent");
   const wordCard = document.querySelector("#wordCard");
@@ -80,7 +100,9 @@
         questions.push(`<div class="question" id="q-${n}"><span class="q-number">${n}</span>${control}<div class="feedback">${feedback}</div></div>`);
       }
       const partDone = Object.keys(answers).filter(n => +n >= p.range[0] && +n <= p.range[1]).length === p.range[1]-p.range[0]+1;
-      const pages = p.pages.map((pg, idx) => `<figure class="source-page"><a href="${pg.image}" target="_blank" title="Open full-size source page"><img src="${pg.image}" alt="${esc(exam.shortTitle)} ${esc(p.title)} source page ${idx+1}" loading="lazy"></a><details><summary>Clickable text transcript</summary><div class="transcript">${clickable(pg.transcript)}</div></details></figure>`).join("");
+      const pages = exam.level === "FCE" && p.pages.every(pg => fceHtml[pageKey(pg.image)])
+        ? `<div class="text-source"><p class="text-source-tip">Tap an <span class="tip-word">underlined word</span> or <span class="tip-phrase">phrase</span> to hear it and see its meaning.</p>${p.pages.map(pg => `<article class="text-page">${fceHtml[pageKey(pg.image)]}</article>`).join("")}</div>`
+        : p.pages.map((pg, idx) => `<figure class="source-page"><a href="${pg.image}" target="_blank" title="Open full-size source page"><img src="${pg.image}" alt="${esc(exam.shortTitle)} ${esc(p.title)} source page ${idx+1}" loading="lazy"></a><details><summary>Clickable text transcript</summary><div class="transcript">${clickable(pg.transcript)}</div></details></figure>`).join("");
       return `<section class="part-card" id="${p.id}"><div class="part-heading"><div><p class="eyebrow">Questions ${p.range[0]}–${p.range[1]}</p><h2>${esc(p.title)}</h2></div><span class="part-status ${partDone?"done":""}">${partDone?"Completed":"In progress"}</span></div>
         <div class="practice-grid"><div class="source-column">${pages}</div><div class="answer-column"><div class="answer-panel"><h3>Your answers</h3>${questions.join("")}</div>
         <div class="translation-note ${partDone?"revealed":""}">${partDone ? "✓ Part completed. The supplied source has no verified Traditional Chinese passage translation, so no full translation is shown." : "Finish every question in this part to unlock the translation area."}</div></div></div></section>`;
@@ -146,7 +168,13 @@
   function reviewHtml(reviewed) {
     const keys = Object.keys(reviewed);
     if (!keys.length) return `<p class="empty-state">Click highlighted content words in a transcript to build this review list.</p>`;
-    return `<div class="review-table">${keys.sort().map(word => `<div><strong>${esc(word)}</strong><span>${esc(dict[word]?.[0])}</span><span>${esc(dict[word]?.[1])}</span><button data-remove-word="${word}" type="button" aria-label="Remove ${word}">×</button></div>`).join("")}</div>`;
+    const sortKey = k => k.includes("|") ? k.split("|")[1] : k;
+    const row = id => {
+      const e = id.includes("|") ? fceEntry(id) : (dict[id] ? {word:id, pos:dict[id][0], zh:dict[id][1]} : null);
+      if (!e) return "";
+      return `<div><strong><button type="button" class="say" data-say="${esc(e.word)}" aria-label="Play ${esc(e.word)}">🔊</button> ${esc(e.word)}</strong><span>${esc(e.pos)}</span><span>${e.def ? `${esc(e.def)}<br>` : ""}${esc(e.zh)}</span><button data-remove-word="${esc(id)}" type="button" aria-label="Remove ${esc(e.word)}">×</button></div>`;
+    };
+    return `<div class="review-table">${keys.sort((a,b) => sortKey(a).localeCompare(sortKey(b))).map(row).join("")}</div>`;
   }
 
   function render() {
@@ -187,6 +215,26 @@
     if (exam && choice) {
       const answers = load(stateKey(exam.id)); answers[choice.dataset.q] = choice.dataset.value; save(stateKey(exam.id), answers); examView(exam); document.querySelector(`#q-${choice.dataset.q}`)?.scrollIntoView({block:"center"}); return;
     }
+    const say = event.target.closest("[data-say]");
+    if (say) { speak(say.dataset.say); return; }
+    const lk = event.target.closest(".lk");
+    const curTest = exam || listening;
+    if (curTest && lk) {
+      const id = lk.dataset.p ? `p|${lk.dataset.p}` : `w|${lk.dataset.k}|${lk.dataset.i || 0}`;
+      const e = fceEntry(id); if (!e) return;
+      const shown = lk.textContent.replace(/\s+/g, " ").trim();
+      speak(shown);
+      const reviewed = load(wordsKey(curTest.id)); reviewed[id] = true; save(wordsKey(curTest.id), reviewed);
+      const base = !e.phrase && shown.toLowerCase() !== e.word.toLowerCase() ? `<small class="wc-base">from: ${esc(e.word)}</small>` : "";
+      wordCard.innerHTML = `<div class="wc-head"><strong>${esc(shown)}</strong><button type="button" class="wc-say" data-say="${esc(shown)}" aria-label="Play again">🔊</button></div>${base}<span class="wc-pos">${esc(e.pos)}</span><p class="wc-def">${esc(e.def)}</p><p class="wc-zh">${esc(e.zh)}</p>`;
+      wordCard.hidden = false; wordCard.dataset.y = scrollY;
+      document.querySelectorAll(".lk.active").forEach(b => b.classList.remove("active")); lk.classList.add("active");
+      const rect = lk.getBoundingClientRect(); const w = wordCard.offsetWidth || 280, h = wordCard.offsetHeight || 170;
+      wordCard.style.left = `${Math.min(innerWidth - w - 12, Math.max(12, rect.left))}px`;
+      wordCard.style.top = `${rect.bottom + 8 + h > innerHeight ? Math.max(76, rect.top - h - 8) : rect.bottom + 8}px`;
+      const list = document.querySelector("#reviewList"); if (list) list.innerHTML = reviewHtml(reviewed);
+      return;
+    }
     const lookup = event.target.closest(".lookup");
     const currentTest = exam || listening;
     if (currentTest && lookup) {
@@ -197,7 +245,7 @@
     }
     const remove = event.target.closest("[data-remove-word]");
     if (currentTest && remove) { const reviewed=load(wordsKey(currentTest.id)); delete reviewed[remove.dataset.removeWord]; save(wordsKey(currentTest.id),reviewed); document.querySelector("#reviewList").innerHTML=reviewHtml(reviewed); return; }
-    if (!event.target.closest("#wordCard")) wordCard.hidden=true;
+    if (!event.target.closest("#wordCard")) { wordCard.hidden=true; document.querySelectorAll(".lk.active").forEach(b => b.classList.remove("active")); }
   });
   document.addEventListener("change", event => {
     const listening=currentListening();
@@ -214,6 +262,7 @@
     const questionNumber=event.target.dataset.q;
     const answers=load(stateKey(listening.id)); answers[questionNumber]=event.target.value.trim(); save(stateKey(listening.id),answers); listeningView(listening); document.querySelector(`#q-${questionNumber}`)?.scrollIntoView({block:"center"});
   });
+  addEventListener("scroll", () => { if (!wordCard.hidden && document.querySelector(".lk.active") && Math.abs(scrollY - (+wordCard.dataset.y || 0)) > 80) { wordCard.hidden = true; document.querySelectorAll(".lk.active").forEach(b => b.classList.remove("active")); } }, {passive:true});
   resetButton.addEventListener("click",()=>{const test=currentExam() || currentListening(); if(test && confirm(`Reset all answers for ${test.shortTitle}?`)){localStorage.removeItem(stateKey(test.id)); render();}});
   document.querySelector("#fontToggle").addEventListener("click",()=>document.body.classList.toggle("large-text"));
   if (!location.hash) location.hash="#board"; else render();

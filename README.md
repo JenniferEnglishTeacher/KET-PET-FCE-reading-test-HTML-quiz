@@ -10,7 +10,8 @@ Interactive Cambridge reading practice board with:
 - B2 First (FCE) Listening Tests 49-67 (Parts 1-4, Questions 1-30)
 - Embedded original listening video with part and question time links
 - Question-aligned answer evidence and study notes
-- Original source-page scans beside interactive answer controls
+- Original source-page scans beside interactive answer controls (PET); FCE reading tests are shown as clean text only
+- FCE reading: tap any B1/B2-level word or phrase to hear it (browser speech) and see part of speech, a short English definition and the 繁體中文 meaning
 - Immediate feedback and saved progress
 - Clickable vocabulary with Traditional Chinese meanings
 - A per-test vocabulary review list stored in the browser

@@ -1,4 +1,4 @@
-window.READING_EXAMS = [
+window.READING_EXAMS = (window.READING_EXAMS || []).concat([
   {
     "id": "fce-book3-test-1",
     "level": "FCE",
@@ -436,4 +436,4 @@ window.READING_EXAMS = [
       }
     ]
   }
-];
+]);
