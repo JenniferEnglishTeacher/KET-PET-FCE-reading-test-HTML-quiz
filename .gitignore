@@ -3,3 +3,6 @@ tools/
 .agents/
 .codex/
 *.log
+node_modules/
+package.json
+package-lock.json
