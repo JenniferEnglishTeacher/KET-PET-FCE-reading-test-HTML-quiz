@@ -105,3 +105,55 @@ html.fce-large .word-card{width:300px}
 .text-page .gx-table td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .text-page .gx-table td:first-child:has(+td){font-variant-numeric:tabular-nums}
 .text-page .tx-gapnum{display:inline-block;font-weight:800;color:#2a3f86;background:#e3e9fb;border-radius:6px;padding:0 6px;margin:0 2px}
+
+/* ---- Two-column reading (same layout as the listening tests): passage left, questions right ---- */
+.reading-2col .rd-grid{grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);align-items:start}
+html.fce-large .reading-2col .rd-grid{grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr)}
+.reading-2col .source-column{position:sticky;top:126px}
+.reading-2col .rd-source{padding:14px 16px}
+.reading-2col .rd-text{max-height:calc(100vh - 250px);min-height:320px;overflow:auto;border:0;border-radius:0;padding:14px 12px 4px 2px;scrollbar-gutter:stable}
+.reading-2col .answer-column{position:static}
+.rd-instructions{margin:0 0 16px}
+.rd-heading{margin:0 0 10px;font-weight:800;color:var(--teal-dark)}
+.rd-question .q-prompt{margin:2px 0 10px;font-weight:650;line-height:1.6}
+.rd-question .rd-gapname{color:var(--muted);font-weight:700;font-size:.85rem}
+.rd-question.flash{animation:rdflash 1.2s ease}
+@keyframes rdflash{0%,40%{background:#fbf4e2}100%{background:transparent}}
+.rd-options{display:grid;gap:7px}
+.rd-opt{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:9px 12px;border:1px solid #d3ded8;border-radius:11px;background:#fff;cursor:pointer;line-height:1.55;transition:.15s}
+.rd-opt:hover{border-color:var(--teal);background:#f2fbf7}
+.rd-opt .rd-letter{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid #bfcac4;color:var(--teal-dark);background:#fff}
+.rd-opt.chosen{border-width:2px;padding:8px 11px}
+.rd-opt.chosen .rd-letter{background:var(--teal);border-color:var(--teal);color:#fff}
+.rd-opt.is-answer{border-color:var(--teal);background:#e6f6ef}
+.rd-opt.is-answer .rd-letter{background:var(--teal);border-color:var(--teal);color:#fff}
+.rd-opt.is-wrong{border-color:var(--coral);background:#fdeee9}
+.rd-opt.is-wrong .rd-letter{background:var(--coral);border-color:var(--coral);color:#fff}
+.rd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rd-chip{display:grid;place-items:center;width:36px;height:36px;border:1px solid #bfcac4;border-radius:9px;background:#fff;font-weight:800;cursor:pointer;transition:.15s}
+.rd-chip:hover{border-color:var(--teal);background:#f2fbf7}
+.rd-chip.chosen{background:var(--teal);border-color:var(--teal);color:#fff}
+.rd-chip.is-answer{background:#e6f6ef;border:2px solid var(--teal);color:var(--teal)}
+.rd-chip.chosen.is-answer{background:var(--teal);color:#fff}
+.rd-chip.is-wrong{background:var(--coral);border-color:var(--coral);color:#fff}
+.rd-shared{margin:0 0 12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.rd-shared-title{margin:0 0 6px !important;font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6c8985}
+.rd-shared p{margin:0;padding:6px 0;line-height:1.55;border-bottom:1px solid #eef2ef}
+.rd-shared p:last-child{border-bottom:0}
+.rd-shared b{display:inline-block;min-width:22px;color:var(--teal-dark)}
+.rd-sentence.used{color:var(--muted)}
+.rd-sentence small{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:#eef6f2;color:var(--teal);font-weight:700;font-size:.72rem}
+.rd-wait,.rd-done{margin:14px 0 0;padding:11px 14px;border-radius:11px;font-size:.88rem}
+.rd-wait{background:#fbf4e2;color:#6a5118}
+.rd-done{background:#e6f6ef;color:var(--teal-dark);font-weight:700}
+.rd-question .tx-explain{margin:10px 0 4px}
+.rd-question .gap-input{max-width:260px}
+.gap-box[data-gap-jump]{cursor:pointer}
+.gap-box.filled{border-color:var(--teal);background:#fff;color:var(--teal-dark)}
+.reading-2col .text-page .tx-sub{margin-top:16px}
+@media(max-width:900px){.reading-2col .rd-grid,html.fce-large .reading-2col .rd-grid{grid-template-columns:1fr}.reading-2col .source-column{position:static}.reading-2col .rd-text{max-height:60vh}}
+@media(max-width:560px){.reading-2col .rd-text{max-height:none;overflow:visible}}
+.text-page .tx-sub.tx-textno{display:inline-block;margin:18px 0 6px;padding:2px 12px;border-radius:999px;background:var(--teal-dark);font-size:.82rem}
+.rd-options.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rd-options.short .rd-opt{padding:6px 10px;align-items:center}
+.rd-options.short .rd-opt.chosen{padding:5px 9px}

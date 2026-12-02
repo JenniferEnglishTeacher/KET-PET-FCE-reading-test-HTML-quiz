@@ -6,7 +6,7 @@ window.READING_EXAMS = [
     "title": "B1 Preliminary (PET) Reading Test 1",
     "source": "B1 PET Test1_20260322.pdf",
     "questionCount": 32,
-    "sourceNote": "Clickable text has been carefully rebuilt from the supplied source pages in the correct reading order.",
+    "sourceNote": "Clean text rebuilt from the supplied source pages. Read on the left, answer on the right.",
     "parts": [
       {
         "id": "part-1",
@@ -224,7 +224,7 @@ window.READING_EXAMS = [
     "title": "B1 Preliminary (PET) Reading Test 2",
     "source": "B1 PET Test2_20260322.pdf",
     "questionCount": 32,
-    "sourceNote": "Clickable text has been carefully rebuilt from the supplied source pages in the correct reading order.",
+    "sourceNote": "Clean text rebuilt from the supplied source pages. Read on the left, answer on the right.",
     "parts": [
       {
         "id": "part-1",
@@ -278,7 +278,7 @@ window.READING_EXAMS = [
         "answers": [
           "F",
           "D",
-          "E",
+          "G",
           "H",
           "B"
         ],
@@ -315,9 +315,9 @@ window.READING_EXAMS = [
         "answers": [
           "D",
           "B",
-          "C",
+          "D",
           "A",
-          "B"
+          "C"
         ],
         "labels": [
           "A",
@@ -441,7 +441,7 @@ window.READING_EXAMS = [
     "title": "B1 Preliminary (PET) Reading Test 3",
     "source": "B1 PET Test3_20260322.pdf",
     "questionCount": 32,
-    "sourceNote": "Clickable text has been carefully rebuilt from the supplied source pages in the correct reading order.",
+    "sourceNote": "Clean text rebuilt from the supplied source pages. Read on the left, answer on the right.",
     "parts": [
       {
         "id": "part-1",
@@ -534,7 +534,7 @@ window.READING_EXAMS = [
           "C",
           "C",
           "D",
-          "C"
+          "B"
         ],
         "labels": [
           "A",
@@ -659,7 +659,7 @@ window.READING_EXAMS = [
     "title": "B1 Preliminary (PET) Reading Test 4",
     "source": "B1 PET Test4_20260322.pdf",
     "questionCount": 32,
-    "sourceNote": "Clickable text has been carefully rebuilt from the supplied source pages in the correct reading order.",
+    "sourceNote": "Clean text rebuilt from the supplied source pages. Read on the left, answer on the right.",
     "parts": [
       {
         "id": "part-1",

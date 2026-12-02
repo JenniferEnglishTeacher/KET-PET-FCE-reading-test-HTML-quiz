@@ -88,143 +88,149 @@
       <section class="board-section listening-section" id="fce-listening"><div><p class="eyebrow">B2 level</p><h2>FCE Listening Tests</h2></div><div class="card-grid">${listeningCards("FCE")}</div></section>`;
   }
 
-  // ---- Answering inside the clean text: options are the real sentences, ----
-  // ---- and the answer + explanation appear the moment one is chosen.   ----
-  const activeGap = {};
+  // ---- Two-column reading layout (same idea as the listening tests):   ----
+  // ---- left = clean passage text, right = questions and options.       ----
+  // Single-question parts show the answer the moment an option is chosen.
+  // Multiple matching and gapped-text parts (one shared set of options)
+  // wait until every question in the section has an answer.
   const noteFor = (examId, n) => ((window.READING_NOTES || {})[examId] || {})[n];
   const answerFor = (p, n) => p.answers[n - p.range[0]];
-  const letterOf = el => (el.querySelector("b")?.textContent || "").trim().charAt(0).toUpperCase();
+  const hasText = p => p.pages.every(pg => fceHtml[pageKey(pg.image)]);
+  const partModels = {};
 
-  function explainNode(exam, p, n, saved) {
+  function partModel(exam, p) {
+    const key = `${exam.id}/${p.id}`;
+    if (partModels[key]) return partModels[key];
+    const box = document.createElement("div");
+    box.innerHTML = p.pages.map(pg => fceHtml[pageKey(pg.image)]).join("\n");
+    const instructions = [];
+    box.querySelectorAll(".tx-part").forEach(h => {
+      let next = h.nextElementSibling;
+      while (next && next.tagName === "P" && !next.className) { instructions.push(next.innerHTML); const gone = next; next = next.nextElementSibling; gone.remove(); }
+      h.remove();
+    });
+    const numsOf = q => (q.querySelector(".tx-num")?.textContent || "").split(/[^\d]+/).filter(Boolean).map(Number);
+    const promptOf = q => { const c = q.cloneNode(true); c.querySelector(".tx-num")?.remove(); return c.innerHTML.trim(); };
+    const optOf = el => { const c = el.cloneNode(true); const b = c.querySelector("b"); const L = (b?.textContent || "").trim().charAt(0).toUpperCase(); b?.remove(); return [L, c.innerHTML.trim()]; };
+    const labels = {};
+    box.querySelectorAll(".tx-sub").forEach(sub => { if (/^\d+$/.test(sub.textContent.trim())) { sub.classList.add("tx-textno"); sub.textContent = `Text ${sub.textContent.trim()}`; } });
+    box.querySelectorAll(".tx-sub").forEach(sub => {
+      const m = sub.textContent.trim().match(/^([A-H])[\s.)]+(.+)$/);
+      if (m && (p.labels || []).includes(m[1])) labels[m[1]] = m[2].trim();
+    });
+    const qs = []; let shared = null, heading = "";
+    box.querySelectorAll(".tx-list").forEach(list => {
+      const qEls = [...list.querySelectorAll(".tx-q")], oEls = [...list.querySelectorAll(".tx-opt")];
+      if (qEls.length && oEls.length) {
+        qEls.forEach(q => {
+          const opts = []; let s = q.nextElementSibling;
+          while (s && s.classList.contains("tx-opt")) { opts.push(optOf(s)); s = s.nextElementSibling; }
+          numsOf(q).forEach(n => qs.push({n, prompt: promptOf(q), options: opts}));
+        });
+      } else if (oEls.length) {
+        shared = oEls.map(optOf);
+      } else if (qEls.length) {
+        const prev = list.previousElementSibling;
+        if (prev && prev.classList.contains("tx-sub") && !/^[A-H][\s.)]/.test(prev.textContent.trim())) { heading = prev.innerHTML; prev.remove(); }
+        const inner = list.querySelector(".tx-sub");
+        if (!heading && inner && !/^[A-H][\s.)]/.test(inner.textContent.trim())) heading = inner.innerHTML;
+        qEls.forEach(q => numsOf(q).forEach(n => qs.push({n, prompt: promptOf(q), match: true})));
+      }
+      list.remove();
+    });
+    if (!qs.length) [...box.querySelectorAll(".gap-box")].forEach(g => { const n = parseInt(g.textContent, 10); if (n) qs.push({n, prompt: "", gap: true}); });
+    const inRange = qs.filter(q => q.n >= p.range[0] && q.n <= p.range[1]).sort((a, b) => a.n - b.n);
+    const kind = shared ? "gapped" : inRange.some(q => q.match) ? "matching" : p.mode === "text" ? "text" : "choice";
+    const letters = kind === "gapped" ? shared.map(o => o[0]) : kind === "matching" ? (p.labels || []).filter(l => labels[l]) : [];
+    const gapNums = new Set([...box.querySelectorAll(".gap-box")].map(g => parseInt(g.textContent, 10)));
+    return partModels[key] = {gapNums, instructions, heading, passage: box.innerHTML, qs: inRange, shared, labels, letters, kind, deferred: kind === "gapped" || kind === "matching"};
+  }
+
+  function explainHtml(exam, p, n, saved) {
     const ans = answerFor(p, n);
     const ok = isCorrect(saved, ans);
     const note = noteFor(exam.id, n) || {};
-    const box = document.createElement("div");
-    box.className = `tx-explain ${ok ? "ok" : "no"}`;
-    box.innerHTML = `<p class="verdict">${ok ? "✓ 答對了" : "✗ 答錯了"} · 正解 <strong>${esc(accepted(ans).join(" / "))}</strong></p>
+    return `<div class="tx-explain ${ok ? "ok" : "no"}"><p class="verdict">${ok ? "✓ 答對了" : "✗ 答錯了"} · 正解 <strong>${esc(accepted(ans).join(" / "))}</strong></p>
       ${note.ev ? `<p class="evidence"><span>原文線索</span>“${esc(note.ev)}”</p>` : ""}
       ${note.why ? `<p class="why-en">${esc(note.why)}</p>` : ""}
-      <p class="why-zh">${esc(note.zh || p.explanation)}</p>`;
-    return box;
+      ${note.zh ? `<p class="why-zh">${esc(note.zh)}</p>` : ""}</div>`;
   }
 
-  function markOption(el, chosen, isAnswer, revealed) {
-    el.classList.toggle("chosen", chosen);
-    el.classList.toggle("is-answer", revealed && isAnswer);
-    el.classList.toggle("is-wrong", revealed && chosen && !isAnswer);
-    const old = el.querySelector(".tx-mark");
-    if (old) old.remove();
-    if (!revealed) return;
-    if (isAnswer || chosen) {
-      const mark = document.createElement("span");
-      mark.className = "tx-mark";
-      mark.textContent = isAnswer ? "✓" : "✗";
-      el.append(mark);
-    }
-  }
+  function readingPartHtml(exam, p, answers) {
+    const m = partModel(exam, p);
+    const nums = m.qs.map(q => q.n);
+    const got = n => String(answers[n] ?? "");
+    const tried = nums.filter(n => got(n) !== "");
+    const done = nums.length > 0 && tried.length === nums.length;
+    const shown = n => got(n) !== "" && (!m.deferred || done);
+    const right = n => isCorrect(got(n), answerFor(p, n));
+    const scoredShown = nums.filter(n => shown(n) && right(n)).length;
+    const status = m.deferred
+      ? (done ? `${scoredShown} / ${nums.length} 答對` : `已作答 ${tried.length} / ${nums.length}`)
+      : (tried.length ? `${scoredShown} / ${tried.length} 答對` : "尚未作答");
 
-  function wireChoicePart(root, exam, p, answers) {
-    root.querySelectorAll(".tx-q").forEach(q => {
-      const n = parseInt(q.querySelector(".tx-num")?.textContent, 10);
-      if (!n) return;
-      const saved = answers[n] ?? "";
-      let node = q.nextElementSibling, last = null;
-      while (node && node.classList.contains("tx-opt")) {
-        const label = letterOf(node);
-        node.dataset.q = n; node.dataset.value = label;
-        node.setAttribute("role", "button"); node.setAttribute("tabindex", "0");
-        markOption(node, saved === label, answerFor(p, n) === label, !!saved);
-        last = node; node = node.nextElementSibling;
+    const passage = m.passage.replace(/<span class="gap-box">(\d+)<\/span>/g, (all, num) => {
+      const n = +num, s = got(n);
+      const cls = !s ? "" : shown(n) ? (right(n) ? " is-answer" : " is-wrong") : " filled";
+      return `<span class="gap-box${cls}" role="button" tabindex="0" data-gap-jump="${n}" title="Go to question ${n}">${n}${s ? ` → ${esc(s)}` : ""}</span>`;
+    });
+
+    const mark = (isAns, chosen) => isAns ? ` <span class="tx-mark">✓</span>` : chosen ? ` <span class="tx-mark">✗</span>` : "";
+    const used = L => nums.filter(n => got(n) === L);
+    let sharedBox = "";
+    if (m.kind === "gapped") sharedBox = `<div class="rd-shared"><p class="rd-shared-title">Sentences A–${m.letters[m.letters.length - 1]}</p>${m.shared.map(([L, html]) => {
+      const u = used(L);
+      return `<p class="rd-sentence${u.length ? " used" : ""}"><b>${L}</b> <span>${html}</span>${u.length ? `<small>用於 ${u.join(", ")}</small>` : ""}</p>`;
+    }).join("")}</div>`;
+    if (m.kind === "matching") sharedBox = `<div class="rd-shared rd-legend"><p class="rd-shared-title">Options</p>${m.letters.map(L => `<p><b>${L}</b> ${esc(m.labels[L])}</p>`).join("")}</div>`;
+
+    const questions = m.qs.map(q => {
+      const n = q.n, saved = got(n), rv = shown(n), ans = accepted(answerFor(p, n));
+      let control;
+      if (m.kind === "text") {
+        control = `<input class="gap-input rd-gap" data-q="${n}" value="${esc(saved)}" aria-label="Answer ${n}" autocomplete="off" placeholder="Type one word, then Enter">`;
+      } else if (m.kind === "choice") {
+        const short = q.options.every(([, html]) => html.replace(/<[^>]+>/g, "").trim().length <= 22);
+        control = `<div class="rd-options${short ? " short" : ""}">${q.options.map(([L, html]) => {
+          const chosen = saved === L, isAns = rv && ans.includes(L);
+          const cls = ["rd-opt", chosen ? "chosen" : "", isAns ? "is-answer" : "", rv && chosen && !isAns ? "is-wrong" : ""].filter(Boolean).join(" ");
+          return `<div class="${cls}" role="button" tabindex="0" data-q="${n}" data-value="${L}"><b class="rd-letter">${L}</b><span>${html}${rv ? mark(isAns, chosen) : ""}</span></div>`;
+        }).join("")}</div>`;
+      } else {
+        control = `<div class="rd-chips">${m.letters.map(L => {
+          const chosen = saved === L, isAns = rv && ans.includes(L);
+          const cls = ["rd-chip", chosen ? "chosen" : "", isAns ? "is-answer" : "", rv && chosen && !isAns ? "is-wrong" : ""].filter(Boolean).join(" ");
+          return `<span class="${cls}" role="button" tabindex="0" data-q="${n}" data-value="${L}" title="${m.kind === "matching" ? esc(m.labels[L]) : ""}">${L}</span>`;
+        }).join("")}</div>`;
       }
-      if (saved && last) last.after(explainNode(exam, p, n, saved));
-      else if (last) { const hint = document.createElement("p"); hint.className = "tx-hint"; hint.textContent = "選一個選項，答案與解析會立刻出現。"; last.after(hint); }
-    });
-  }
+      const prompt = q.prompt ? `<p class="q-prompt">${q.prompt}</p>` : q.gap || m.gapNums.has(n) ? `<p class="q-prompt rd-gapname">Gap ${n}</p>` : m.kind === "choice" ? `<p class="q-prompt rd-gapname">Text ${n}</p>` : "";
+      return `<div class="question listen-question rd-question" id="q-${n}"><div class="q-line"><span class="q-number">${n}</span><div>${prompt}${control}${rv ? explainHtml(exam, p, n, saved) : ""}</div></div></div>`;
+    }).join("");
 
-  function wireMatchPart(root, exam, p, answers) {
-    const labels = {};
-    root.querySelectorAll(".tx-sub").forEach(sub => {
-      const text = sub.textContent.trim();
-      const letter = text.charAt(0).toUpperCase();
-      if ((p.labels || []).includes(letter) && /^[A-Z][\s.)]/.test(text)) labels[letter] = text.slice(1).replace(/^[\s.)]+/, "");
-    });
-    const letters = (p.labels || []).filter(l => labels[l]);
-    if (!letters.length) return;
-    root.querySelectorAll(".tx-q").forEach(q => {
-      const n = parseInt(q.querySelector(".tx-num")?.textContent, 10);
-      if (!n) return;
-      const saved = answers[n] ?? "";
-      const row = document.createElement("div");
-      row.className = "tx-chiprow";
-      row.innerHTML = letters.map(l => {
-        const chosen = saved === l, isAnswer = answerFor(p, n) === l;
-        const cls = ["tx-chip", chosen ? "chosen" : "", saved && isAnswer ? "is-answer" : "", saved && chosen && !isAnswer ? "is-wrong" : ""].filter(Boolean).join(" ");
-        return `<span class="${cls}" role="button" tabindex="0" data-q="${n}" data-value="${l}"><b>${esc(l)}</b> ${esc(labels[l])}${saved ? (isAnswer ? ` <span class="tx-mark">✓</span>` : chosen ? ` <span class="tx-mark">✗</span>` : "") : ""}</span>`;
-      }).join("");
-      q.after(row);
-      if (saved) row.after(explainNode(exam, p, n, saved));
-    });
-  }
-
-  function wireGapPart(root, exam, p, answers) {
-    const gaps = [...root.querySelectorAll(".gap-box")];
-    const list = root.querySelector(".tx-list");
-    if (!list) return;
-    const numbers = gaps.map(g => parseInt(g.textContent, 10)).filter(Boolean);
-    let active = activeGap[p.id];
-    if (!numbers.includes(active)) active = numbers.find(n => !(answers[n] ?? "")) ?? numbers[0];
-    activeGap[p.id] = active;
-
-    gaps.forEach(g => {
-      const n = parseInt(g.textContent, 10);
-      const saved = answers[n] ?? "";
-      g.dataset.gap = n;
-      g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
-      g.classList.toggle("active", n === active);
-      g.classList.toggle("filled", !!saved);
-      g.classList.toggle("is-answer", !!saved && isCorrect(saved, answerFor(p, n)));
-      g.classList.toggle("is-wrong", !!saved && !isCorrect(saved, answerFor(p, n)));
-      g.textContent = saved ? `${n} → ${saved}` : String(n);
-    });
-
-    const next = numbers.find(n => n !== active && !(answers[n] ?? ""));
-    const banner = document.createElement("p");
-    banner.className = "tx-gap-banner";
-    banner.innerHTML = `正在作答：<b>Gap ${active}</b> — 從下面的句子選一句（點上方任一空格可切換題號）${
-      next ? `<button type="button" class="gap-next" data-gap-next="${next}" data-part="${p.id}">下一格 ${next} →</button>` : ""}`;
-    list.before(banner);
-
-    list.querySelectorAll(".tx-opt").forEach(node => {
-      const label = letterOf(node);
-      node.dataset.gapOption = label;
-      node.setAttribute("role", "button"); node.setAttribute("tabindex", "0");
-      const saved = answers[active] ?? "";
-      markOption(node, saved === label, answerFor(p, active) === label, !!saved);
-      const used = numbers.filter(n => n !== active && (answers[n] ?? "") === label);
-      node.classList.toggle("used-elsewhere", used.length > 0);
-    });
-    const saved = answers[active] ?? "";
-    if (saved) list.after(explainNode(exam, p, active, saved));
-  }
-
-  function wireInText(exam, answers) {
-    exam.parts.forEach(p => {
-      const root = document.querySelector(`.part-card.in-text[data-part="${p.id}"]`);
-      if (!root) return;
-      const questionCount = root.querySelectorAll(".tx-q").length;
-      const optionCount = root.querySelectorAll(".tx-opt").length;
-      if (root.querySelector(".gap-box")) wireGapPart(root, exam, p, answers);
-      else if (questionCount && optionCount >= questionCount * 2) wireChoicePart(root, exam, p, answers);
-      else if (questionCount) wireMatchPart(root, exam, p, answers);
-    });
+    const footer = m.deferred
+      ? (done ? `<p class="rd-done">✓ 本大題已全部作答：答對 ${scoredShown} / ${nums.length}。答案與解析已顯示在每一題下方。</p>`
+              : `<p class="rd-wait">本大題要全部作答完 (${tried.length} / ${nums.length}) 才會顯示答案。答案可以隨時更改。</p>`)
+      : "";
+    const instructions = m.instructions.length ? `<p class="listening-instructions rd-instructions">${m.instructions.join(" ")}</p>` : "";
+    return `<section class="part-card listening-part reading-2col" id="${p.id}" data-part="${p.id}">
+      <div class="part-heading"><div><p class="eyebrow">Questions ${p.range[0]}–${p.range[1]}</p><h2>${esc(p.title)}</h2></div><span class="part-status ${done ? "done" : ""}">${status}</span></div>
+      ${instructions}
+      <div class="practice-grid rd-grid">
+        <div class="source-column"><section class="audio-script-source rd-source"><div class="audio-script-heading"><div><p class="eyebrow">Reading passage</p><h3>${esc(p.title.replace(/^Part \d+:\s*/, ""))}</h3></div><span>Tap an underlined word or phrase to hear it and see its meaning</span></div>
+          <div class="rd-text text-page" data-scroll="${p.id}">${passage}</div></section></div>
+        <div class="answer-column rd-answers"><div class="answer-panel listening-answers"><h3>${m.deferred ? (m.kind === "gapped" ? "Choose the sentence for each gap" : "Choose the best option") : "Your answers"}</h3>${m.heading ? `<p class="rd-heading">${m.heading}</p>` : ""}${sharedBox}${questions}${footer}</div></div>
+      </div></section>`;
   }
 
   function recordAnswer(exam, n, value) {
     const answers = load(stateKey(exam.id));
-    answers[n] = value;
+    if (value === "") delete answers[n]; else answers[n] = value;
     save(stateKey(exam.id), answers);
+    const scrolls = {};
+    document.querySelectorAll(".rd-text[data-scroll]").forEach(el => scrolls[el.dataset.scroll] = el.scrollTop);
     const keep = scrollY;
     examView(exam);
+    document.querySelectorAll(".rd-text[data-scroll]").forEach(el => { if (scrolls[el.dataset.scroll]) el.scrollTop = scrolls[el.dataset.scroll]; });
     scrollTo({top: keep});
   }
 
@@ -246,19 +252,10 @@
         questions.push(`<div class="question" id="q-${n}"><span class="q-number">${n}</span>${control}<div class="feedback">${feedback}</div></div>`);
       }
       const partDone = Object.keys(answers).filter(n => +n >= p.range[0] && +n <= p.range[1]).length === p.range[1]-p.range[0]+1;
-      const pages = textLevel(exam) && p.pages.every(pg => fceHtml[pageKey(pg.image)])
-        ? `<div class="text-source"><p class="text-source-tip">Tap an <span class="tip-word">underlined word</span> or <span class="tip-phrase">phrase</span> to hear it and see its meaning.</p>${p.pages.map(pg => `<article class="text-page">${fceHtml[pageKey(pg.image)]}</article>`).join("")}</div>`
-        : p.pages.map((pg, idx) => `<figure class="source-page"><a href="${pg.image}" target="_blank" title="Open full-size source page"><img src="${pg.image}" alt="${esc(exam.shortTitle)} ${esc(p.title)} source page ${idx+1}" loading="lazy"></a><details><summary>Clickable text transcript</summary><div class="transcript">${clickable(pg.transcript)}</div></details></figure>`).join("");
-      // FCE parts that have a clean text version are answered in the text itself:
-      // no page scan, no separate A/B/C/D panel on the right.
-      const inText = textLevel(exam) && p.pages.every(pg => fceHtml[pageKey(pg.image)]);
-      const scored = p.answers.filter((a, i) => isCorrect(answers[p.range[0] + i] ?? "", a)).length;
-      const tried = p.answers.filter((a, i) => (answers[p.range[0] + i] ?? "") !== "").length;
-      const status = inText
-        ? (tried ? `${scored} / ${tried} 答對` : "尚未作答")
-        : (partDone ? "Completed" : "In progress");
-      if (inText) return `<section class="part-card in-text" id="${p.id}" data-part="${p.id}"><div class="part-heading"><div><p class="eyebrow">Questions ${p.range[0]}–${p.range[1]}</p><h2>${esc(p.title)}</h2></div><span class="part-status ${partDone?"done":""}">${status}</span></div>
-        <div class="source-column wide">${pages}</div></section>`;
+      // Every part with a clean text version uses the two-column layout.
+      if (hasText(p)) return readingPartHtml(exam, p, answers);
+      const pages = p.pages.map((pg, idx) => `<figure class="source-page"><a href="${pg.image}" target="_blank" title="Open full-size source page"><img src="${pg.image}" alt="${esc(exam.shortTitle)} ${esc(p.title)} source page ${idx+1}" loading="lazy"></a><details><summary>Clickable text transcript</summary><div class="transcript">${clickable(pg.transcript)}</div></details></figure>`).join("");
+      const status = partDone ? "Completed" : "In progress";
       return `<section class="part-card" id="${p.id}"><div class="part-heading"><div><p class="eyebrow">Questions ${p.range[0]}–${p.range[1]}</p><h2>${esc(p.title)}</h2></div><span class="part-status ${partDone?"done":""}">${status}</span></div>
         <div class="practice-grid"><div class="source-column">${pages}</div><div class="answer-column"><div class="answer-panel"><h3>Your answers</h3>${questions.join("")}</div>
         <div class="translation-note ${partDone?"revealed":""}">${partDone ? "✓ Part completed. The supplied source has no verified Traditional Chinese passage translation, so no full translation is shown." : "Finish every question in this part to unlock the translation area."}</div></div></div></section>`;
@@ -266,7 +263,6 @@
     app.innerHTML = `<section class="exam-hero"><a href="#board" class="back-link">← Practice board</a><p class="eyebrow">${esc(exam.level)} reading practice</p><h1>${esc(exam.title)}</h1><p>${esc(exam.sourceNote)}</p><div class="exam-progress"><strong>${answered} / ${exam.questionCount}</strong><span>answered</span><div class="progress"><span style="width:${Math.round(answered/exam.questionCount*100)}%"></span></div></div></section>
       <nav class="part-nav" aria-label="Test parts">${exam.parts.map(p=>`<a href="#${p.id}">${p.title.replace(/^Part \d+: /, "")}</a>`).join("")}</nav>
       ${parts}<section class="review-card"><div><p class="eyebrow">Personal word bank</p><h2>Words you looked up</h2></div><div id="reviewList">${reviewHtml(reviewed)}</div></section>`;
-    wireInText(exam, answers);
   }
 
   function listeningView(test) {
@@ -368,24 +364,12 @@
       document.querySelector(`#q-${listeningChoice.dataset.q}`)?.scrollIntoView({block:"center"});
       return;
     }
-    // Answering inside the clean text. A vocabulary lookup inside an option
-    // must never count as choosing that option.
+    // Two-column reading: a vocabulary lookup inside an option must never
+    // count as choosing that option.
     if (exam && !event.target.closest(".lk")) {
-      const gapNext = event.target.closest("[data-gap-next]");
-      if (gapNext) { activeGap[gapNext.dataset.part] = +gapNext.dataset.gapNext; const keep = scrollY; examView(exam); scrollTo({top: keep}); return; }
-      const gapBox = event.target.closest(".gap-box[data-gap]");
-      if (gapBox) {
-        const part = exam.parts.find(p => gapBox.closest(`[data-part="${p.id}"]`));
-        if (part) { activeGap[part.id] = +gapBox.dataset.gap; const keep = scrollY; examView(exam); scrollTo({top: keep}); }
-        return;
-      }
-      const gapOpt = event.target.closest(".tx-opt[data-gap-option]");
-      if (gapOpt) {
-        const part = exam.parts.find(p => gapOpt.closest(`[data-part="${p.id}"]`));
-        if (part && activeGap[part.id]) recordAnswer(exam, activeGap[part.id], gapOpt.dataset.gapOption);
-        return;
-      }
-      const picked = event.target.closest(".tx-opt[data-q], .tx-chip[data-q]");
+      const jump = event.target.closest("[data-gap-jump]");
+      if (jump) { const q = document.getElementById(`q-${jump.dataset.gapJump}`); if (q) { q.scrollIntoView({block: "center", behavior: "smooth"}); q.classList.add("flash"); setTimeout(() => q.classList.remove("flash"), 1200); q.querySelector("input")?.focus({preventScroll: true}); } return; }
+      const picked = event.target.closest(".rd-opt[data-q], .rd-chip[data-q]");
       if (picked) { recordAnswer(exam, +picked.dataset.q, picked.dataset.value); return; }
     }
     const choice = event.target.closest(".choice");
@@ -430,11 +414,13 @@
       const answers=load(stateKey(listening.id)); answers[event.target.dataset.q]=event.target.value.trim(); save(stateKey(listening.id),answers); listeningView(listening); document.querySelector(`#q-${event.target.dataset.q}`)?.scrollIntoView({block:"center"}); return;
     }
     const exam=currentExam(); if(!exam || !event.target.matches(".gap-input")) return;
+    if (event.target.matches(".rd-gap")) { const n = +event.target.dataset.q; recordAnswer(exam, n, event.target.value.trim()); const next = document.querySelector(`.rd-gap[data-q="${n + 1}"]`); if (next && !next.value) next.focus({preventScroll: true}); return; }
     const answers=load(stateKey(exam.id)); answers[event.target.dataset.q]=event.target.value.trim(); save(stateKey(exam.id),answers); examView(exam); document.querySelector(`#q-${event.target.dataset.q}`)?.scrollIntoView({block:"center"});
   });
   document.addEventListener("keydown", event => {
-    const pick = event.target.closest && event.target.closest(".tx-opt[data-q], .tx-chip[data-q], .tx-opt[data-gap-option], .gap-box[data-gap]");
+    const pick = event.target.closest && event.target.closest(".rd-opt[data-q], .rd-chip[data-q], [data-gap-jump]");
     if (pick && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); pick.click(); return; }
+    if (event.key === "Enter" && event.target.matches && event.target.matches(".rd-gap")) { event.preventDefault(); event.target.blur(); return; }
     const listening=currentListening();
     if (!listening || event.key !== "Enter" || !event.target.matches(".listening-gap")) return;
     event.preventDefault();

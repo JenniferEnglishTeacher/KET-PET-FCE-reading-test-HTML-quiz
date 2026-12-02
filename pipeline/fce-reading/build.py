@@ -73,7 +73,7 @@ for f in sorted(glob.glob('pipeline/fce-reading/pages/*.txt')):
     name=f.split('/')[-1][:-4]; blocks=open(f).read().strip().split('\n\n'); H=[]
     for b in blocks:
         lines=b.split('\n')
-        if len(lines)==1 or not any(re.match(r'^(\d+( \d+)?|[A-H]) ',x) for x in lines[1:]):
+        if len(lines)==1 or re.match(r'^### [A-H]  ',lines[0]) or not any(re.match(r'^(\d+( \d+)?|[A-H]) ',x) for x in lines[1:]):
             # heading or paragraph(s)
             for x in lines:
                 if x.startswith('### '): H.append(f'<h4 class="tx-sub">{annotate(x[4:])}</h4>')
@@ -85,6 +85,7 @@ for f in sorted(glob.glob('pipeline/fce-reading/pages/*.txt')):
         H.append('<div class="tx-list">')
         for x in lines:
             if x.startswith('### '): H.append(f'<h4 class="tx-sub">{annotate(x[4:])}</h4>'); continue
+            if re.match(r'^\d+$',x): H.append(f'<p class="tx-q"><b class="tx-num">{x}</b></p>'); continue
             m=re.match(r'^(\d+(?: \d+)?) (.*)$',x)
             if m: H.append(f'<p class="tx-q"><b class="tx-num">{m.group(1).replace(" "," · ")}</b> {annotate(m.group(2))}</p>'); continue
             m=re.match(r'^([A-H]) (.*)$',x)
