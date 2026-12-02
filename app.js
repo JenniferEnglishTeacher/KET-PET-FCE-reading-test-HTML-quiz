@@ -47,6 +47,9 @@
   const currentListening = () => listeningTests.find(e => `#listening/${e.id}` === location.hash);
   const LISTENING_LEVELS = {KET: "A2 Key", PET: "B1 Preliminary", FCE: "B2 First"};
   const levelName = test => LISTENING_LEVELS[test.level || "FCE"] || "B2 First";
+  // Levels whose reading tests are clean text answered in place (FCE Practice Tests engine).
+  const textLevel = exam => !!exam && (exam.level === "FCE" || exam.level === "GEPT");
+  const PILL = {FCE: "B2 First", PET: "B1 Preliminary", GEPT: "GEPT 初級 A2"};
 
   function board() {
     resetButton.hidden = true;
@@ -55,7 +58,7 @@
       const answers = load(stateKey(e.id));
       const done = Object.keys(answers).length;
       return `<a class="exam-card ${level.toLowerCase()}" href="#exam/${e.id}">
-        <div class="level-pill">${level === "FCE" ? "B2 First" : "B1 Preliminary"}</div>
+        <div class="level-pill">${PILL[level] || level}</div>
         <h3>${esc(e.shortTitle)}</h3><p>${e.parts.length} parts · ${e.questionCount} questions</p>
         <div class="progress"><span style="width:${Math.round(done/e.questionCount*100)}%"></span></div>
         <small>${done} / ${e.questionCount} answered</small><span class="card-arrow">Start →</span>
@@ -76,6 +79,9 @@
       <section class="board-section" id="fce-reading"><div><p class="eyebrow">B2 level</p><h2>FCE Reading Tests</h2></div><div class="board-groups">
         <div class="card-group"><h3>FCE Practice Tests 1-4</h3><div class="card-grid">${cards("FCE")}</div></div>
         <div class="card-group"><h3>Cambridge English First for Schools 3</h3><div class="card-grid">${cards("FCE", "Book 3")}</div></div>
+      </div></section>
+      <section class="board-section" id="gept-reading"><div><p class="eyebrow">A2 level · 全民英檢</p><h2>GEPT Basic Reading 初級閱讀</h2></div><div class="board-groups">
+        <div class="card-group"><h3>全民英檢初級完全攻略本 模擬測驗 1-5</h3><div class="card-grid">${cards("GEPT")}</div></div>
       </div></section>
       <section class="board-section listening-section" id="ket-listening"><div><p class="eyebrow">A2 level</p><h2>KET Listening Tests</h2></div><div class="card-grid">${listeningCards("KET")}</div></section>
       <section class="board-section listening-section" id="pet-listening"><div><p class="eyebrow">B1 level</p><h2>PET Listening Tests</h2></div><div class="card-grid">${listeningCards("PET")}</div></section>
@@ -240,12 +246,12 @@
         questions.push(`<div class="question" id="q-${n}"><span class="q-number">${n}</span>${control}<div class="feedback">${feedback}</div></div>`);
       }
       const partDone = Object.keys(answers).filter(n => +n >= p.range[0] && +n <= p.range[1]).length === p.range[1]-p.range[0]+1;
-      const pages = exam.level === "FCE" && p.pages.every(pg => fceHtml[pageKey(pg.image)])
+      const pages = textLevel(exam) && p.pages.every(pg => fceHtml[pageKey(pg.image)])
         ? `<div class="text-source"><p class="text-source-tip">Tap an <span class="tip-word">underlined word</span> or <span class="tip-phrase">phrase</span> to hear it and see its meaning.</p>${p.pages.map(pg => `<article class="text-page">${fceHtml[pageKey(pg.image)]}</article>`).join("")}</div>`
         : p.pages.map((pg, idx) => `<figure class="source-page"><a href="${pg.image}" target="_blank" title="Open full-size source page"><img src="${pg.image}" alt="${esc(exam.shortTitle)} ${esc(p.title)} source page ${idx+1}" loading="lazy"></a><details><summary>Clickable text transcript</summary><div class="transcript">${clickable(pg.transcript)}</div></details></figure>`).join("");
       // FCE parts that have a clean text version are answered in the text itself:
       // no page scan, no separate A/B/C/D panel on the right.
-      const inText = exam.level === "FCE" && p.pages.every(pg => fceHtml[pageKey(pg.image)]);
+      const inText = textLevel(exam) && p.pages.every(pg => fceHtml[pageKey(pg.image)]);
       const scored = p.answers.filter((a, i) => isCorrect(answers[p.range[0] + i] ?? "", a)).length;
       const tried = p.answers.filter((a, i) => (answers[p.range[0] + i] ?? "") !== "").length;
       const status = inText
@@ -333,9 +339,9 @@
     const exam = currentExam();
     if (listening) listeningView(listening); else if (exam) examView(exam); else board();
     // Bigger text on every FCE screen (FCE reading tests, FCE listening tests, FCE board sections).
-    document.documentElement.classList.toggle("fce-large", !!listening || (exam && exam.level === "FCE") || /^#fce-/.test(location.hash));
+    document.documentElement.classList.toggle("fce-large", !!listening || textLevel(exam) || /^#(fce|gept)-/.test(location.hash));
     app.focus({preventScroll:true});
-    const section = !listening && !exam && /^#(fce-listening|pet-listening|ket-listening|fce-reading|pet-reading)$/.test(location.hash) ? document.querySelector(location.hash) : null;
+    const section = !listening && !exam && /^#(fce-listening|pet-listening|ket-listening|fce-reading|pet-reading|gept-reading)$/.test(location.hash) ? document.querySelector(location.hash) : null;
     if (section) section.scrollIntoView({block:"start"});
   }
   addEventListener("hashchange", render);

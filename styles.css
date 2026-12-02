@@ -85,3 +85,23 @@ html.fce-large .word-card{width:300px}
 .tx-explain .why-zh{color:#2d403e}
 .gap-next{margin-left:12px;border:1px solid var(--gold);background:#fff;color:#6a5118;border-radius:999px;padding:4px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
 .gap-next:hover{background:var(--gold);color:#3a2a06}
+/* ---------- GEPT Basic reading (全民英檢初級): notices, menus, passages inside the clean text ---------- */
+.exam-card.gept .level-pill{background:#e3e9fb;color:#2a3f86}
+.text-page .gx-stim{margin:10px 0 18px;padding:16px 20px;border:2px solid #c9d6cf;border-radius:14px;background:#fff;line-height:1.75}
+.text-page .gx-stim p{margin:0 0 6px}
+.text-page .gx-passage{border-style:solid;background:#fffdf8}
+.text-page .gx-letter{background:#fffdf3;border-color:#e2d6b4}
+.text-page .gx-sign{text-align:center;max-width:420px;margin-left:auto;margin-right:auto;border:4px solid #a62b22;background:#fff}
+.text-page .gx-sign .gx-h1{color:#a62b22}
+.text-page .gx-notice,.text-page .gx-menu{max-width:620px;margin-left:auto;margin-right:auto}
+.text-page .gx-h1{font-family:Georgia,serif;font-size:1.45rem;font-weight:800;text-align:center;color:var(--teal-dark);margin:2px 0 8px !important}
+.text-page .gx-h2{font-weight:800;color:#2a3f86;margin-top:8px !important}
+.text-page .gx-c{text-align:center}
+.text-page .gx-note{font-size:.88rem;font-style:italic;color:#5c6f6d;text-align:center}
+.text-page .gx-li{padding-left:18px;position:relative}
+.text-page .gx-li::before{content:"•";position:absolute;left:4px;color:var(--teal)}
+.text-page .gx-table{width:100%;border-collapse:collapse;margin:2px 0 8px}
+.text-page .gx-table td{padding:3px 6px;border-bottom:1px dotted #d3ddd7;vertical-align:top}
+.text-page .gx-table td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.text-page .gx-table td:first-child:has(+td){font-variant-numeric:tabular-nums}
+.text-page .tx-gapnum{display:inline-block;font-weight:800;color:#2a3f86;background:#e3e9fb;border-radius:6px;padding:0 6px;margin:0 2px}
