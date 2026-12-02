@@ -157,3 +157,10 @@ html.fce-large .reading-2col .rd-grid{grid-template-columns:minmax(0,1.15fr) min
 .rd-options.short{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rd-options.short .rd-opt{padding:6px 10px;align-items:center}
 .rd-options.short .rd-opt.chosen{padding:5px 9px}
+/* Gapped text: the chosen sentence is shown inside the passage */
+.rd-text .gap-filled{display:inline;background:#fff6dd;border-bottom:2px solid var(--gold);border-radius:6px;padding:2px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rd-text .gap-filled .gap-sent{font-style:italic;color:#4a3a10}
+.rd-text .gap-filled.is-answer{background:#e6f6ef;border-bottom-color:var(--teal)}
+.rd-text .gap-filled.is-answer .gap-sent{color:var(--teal-dark)}
+.rd-text .gap-filled.is-wrong{background:#fdeee9;border-bottom-color:var(--coral)}
+.rd-text .gap-filled.is-wrong .gap-sent{color:#8a3422}

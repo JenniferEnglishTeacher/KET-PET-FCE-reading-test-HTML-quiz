@@ -172,7 +172,10 @@
     const passage = m.passage.replace(/<span class="gap-box">(\d+)<\/span>/g, (all, num) => {
       const n = +num, s = got(n);
       const cls = !s ? "" : shown(n) ? (right(n) ? " is-answer" : " is-wrong") : " filled";
-      return `<span class="gap-box${cls}" role="button" tabindex="0" data-gap-jump="${n}" title="Go to question ${n}">${n}${s ? ` → ${esc(s)}` : ""}</span>`;
+      const box = `<span class="gap-box${cls}" role="button" tabindex="0" data-gap-jump="${n}" title="Go to question ${n}">${n}${s ? ` → ${esc(s)}` : ""}</span>`;
+      // Gapped text: put the chosen sentence into the gap so students can read it in context.
+      const sent = s && m.kind === "gapped" ? (m.shared.find(([L]) => L === s) || [])[1] : "";
+      return sent ? `<span class="gap-filled${cls}">${box} <span class="gap-sent">${sent}</span></span>` : box;
     });
 
     const mark = (isAns, chosen) => isAns ? ` <span class="tx-mark">✓</span>` : chosen ? ` <span class="tx-mark">✗</span>` : "";
