@@ -98,7 +98,7 @@
     t.vocab.forEach((v, i) => { map[v[0].toLowerCase()] = i; });
     const keys = Object.keys(map).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const re = new RegExp(`\\b(${keys.join("|")})(s|es|ed|d|ing)?\\b`, "gi");
-    return s => esc(s).replace(re, (m, w) => `<button type="button" class="lk ks2-lk" data-t="${t.id}" data-i="${map[w.toLowerCase()]}">${m}</button>`);
+    return s => esc(s).replace(re, (m, w) => `<span role="button" tabindex="0" class="lk ks2-lk" data-t="${t.id}" data-i="${map[w.toLowerCase()]}">${m}</span>`);
   }
 
   function feedback(q, a) {
@@ -197,7 +197,12 @@
     } else {
       body = `<section class="part-card"><div class="ks2-questions ks2-single">${qs.map(q => questionHtml(t, q, ans, esc)).join("")}</div></section>`;
     }
-    app.innerHTML = hero + body + `<p class="ks2-credit">Contains material developed by the Standards and Testing Agency for ${t.year} national curriculum assessments and licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.${isReading(t) ? " Reading texts are third-party copyright and are available in the official booklet." : ""}</p>`;
+    const lic = t.year >= 2015
+      ? `licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.`
+      : t.year === 2014
+        ? `licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/" target="_blank" rel="noopener">Open Government Licence v2.0</a>.`
+        : `© Crown copyright (Queen’s Printer and Controller of HMSO ${t.year}), reproduced for non-commercial educational use as the test materials permit.`;
+    app.innerHTML = hero + body + `<p class="ks2-credit">Contains material developed by the Standards and Testing Agency for ${t.year} national curriculum assessments, ${lic}${isReading(t) ? " Reading texts are third-party copyright and are available in the official booklet." : ""}</p>`;
     return true;
   }
 

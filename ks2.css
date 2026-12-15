@@ -17,9 +17,9 @@ html.fce-large .ks2-grid{grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr
 .ks2-say{border:0;background:#e2f3ec;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:.8rem}
 .ks2-questions{display:grid;gap:0}
 .ks2-single{max-width:900px;margin:auto}
-.ks2-q{display:grid;grid-template-columns:38px 1fr;gap:8px 12px;border-top:1px solid var(--line);padding:16px 0}
+.ks2-q{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;border-top:1px solid var(--line);padding:16px 0}
 .ks2-q:first-child{border-top:0}
-.ks2-q .q-number{width:auto;min-width:32px;padding:0 6px}
+.ks2-q .q-number{width:auto!important;min-width:32px;padding:0 6px;white-space:nowrap}
 .ks2-stem{margin:4px 0 10px;font-weight:600}
 .ks2-marks{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#eef1ec;color:var(--muted);font-size:.72rem;font-weight:700;vertical-align:2px}
 .ks2-hint{margin:0 0 8px;color:var(--muted);font-size:.85rem}
