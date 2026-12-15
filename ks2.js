@@ -46,11 +46,14 @@
       case "mcq": return +v === q.ans ? marks : 0;
       case "multi": { const s = [...(v || [])].sort().join(); return s === [...q.ans].sort().join() ? marks : 0; }
       case "pick": {
-        const toks = tokens(q.text); const got = (v || []).map(i => bare(toks[i])).sort().join("|");
+        const toks = tokens(q.text);
+        if (q.need) { const picked = (v || []).map(i => bare(toks[i])); const ok = q.ans.map(bare);
+          return picked.length === q.need && new Set(picked).size === q.need && picked.every(w => ok.includes(w)) ? marks : 0; }
+        const got = (v || []).map(i => bare(toks[i])).sort().join("|");
         return got === q.ans.map(bare).sort().join("|") ? marks : 0;
       }
       case "write": {
-        const given = norm(v); return q.accept.some(x => norm(x) === given) ? marks : 0;
+        const given = loose(v); return q.accept.some(x => loose(x) === given) ? marks : 0;
       }
       case "fill": case "tf": case "order": case "match": case "choose": {
         const rows = q.rows.length; let right = 0;
@@ -114,9 +117,9 @@
       case "mcq": s = `${LETTERS[q.ans]}. ${q.opts[q.ans]}`; break;
       case "multi": s = q.ans.map(i => `${LETTERS[i]}. ${q.opts[i]}`).join(" + "); break;
       case "tf": s = q.rows.map((r, i) => `${r} → ${q.cols[q.ans[i]]}`).join("<br>"); return `<p><b>Answer:</b><br>${s}</p>`;
-      case "match": case "fill": case "choose": s = q.rows.map((r, i) => `${esc(r)} → <b>${esc(String(q.ans[i]).replace(/\|/g, " / "))}</b>`).join("<br>"); return `<p><b>Answer:</b><br>${s}</p>`;
+      case "match": case "fill": case "choose": s = q.rows.map((r, i) => `${esc(r)} → <b>${esc(String((q.show || q.ans)[i]).replace(/\|/g, " / "))}</b>`).join("<br>"); return `<p><b>Answer:</b><br>${s}</p>`;
       case "order": s = q.rows.map((r, i) => `${q.ans[i]}. ${esc(r)}`).sort().join("<br>"); return `<p><b>Order:</b><br>${s}</p>`;
-      case "pick": s = q.ans.join(", "); break;
+      case "pick": s = (q.need ? `any ${q.need} of: ` : "") + q.ans.join(", "); break;
       case "write": s = q.accept[0]; break;
       case "open": s = q.answer; break;
     }
@@ -179,7 +182,7 @@
       <p class="eyebrow">KS2 SATs · ${t.year}</p><h1>${isReading(t) ? "English Reading" : "Grammar &amp; Punctuation"}</h1>
       <p>${isReading(t) ? "Read each text in the official reading booklet (links below), then answer the questions. Tap underlined words to hear them and see the meaning." : "Paper 1: questions. Answer each question, then check it. Punctuation and capital letters must be exactly right."}</p>
       <div class="exam-progress"><strong>${got} / ${total}</strong><span>marks · ${done} / ${qs.length} questions answered</span><div class="progress"><span style="width:${Math.round(done / qs.length * 100)}%"></span></div></div>
-      <p class="ks2-links">${isReading(t) ? `<a href="${t.links.booklet}" target="_blank" rel="noopener">Reading booklet (PDF)</a> · <a href="${t.links.answers}" target="_blank" rel="noopener">Answer booklet</a> · <a href="${t.links.marks}" target="_blank" rel="noopener">Mark scheme</a>` : `<a href="${t.links.paper}" target="_blank" rel="noopener">Question paper (PDF)</a> · <a href="${t.links.marks}" target="_blank" rel="noopener">Mark scheme</a>`}</p></section>`;
+      <p class="ks2-links">${isReading(t) ? `<a href="${t.links.booklet}" target="_blank" rel="noopener">Reading booklet (PDF)</a> · ${t.links.booklet2 ? `<a href="${t.links.booklet2}" target="_blank" rel="noopener">Reading booklet part 2 (PDF)</a> · ` : ""}<a href="${t.links.answers}" target="_blank" rel="noopener">Answer booklet</a> · <a href="${t.links.marks}" target="_blank" rel="noopener">Mark scheme</a>` : `<a href="${t.links.paper}" target="_blank" rel="noopener">Question paper (PDF)</a> · <a href="${t.links.marks}" target="_blank" rel="noopener">Mark scheme</a>`}</p></section>`;
     let body;
     if (isReading(t)) {
       const nav = `<nav class="part-nav">${t.texts.map((x, i) => `<a href="#ks2-${x.id}">Text ${i + 1}: ${esc(x.title)}</a>`).join("")}</nav>`;
@@ -189,7 +192,7 @@
         const tDone = tq.filter(q => answered(q, ans[q.n])).length;
         return `<section class="part-card" id="ks2-${x.id}"><div class="part-heading"><div><p class="eyebrow">Text ${i + 1} · ${esc(x.genre)}</p><h2>${esc(x.title)}</h2></div><span class="part-status ${tDone === tq.length ? "done" : ""}">${tDone} / ${tq.length}</span></div>
           <div class="practice-grid ks2-grid"><aside class="ks2-side">
-            <a class="ks2-booklet" href="${t.links.booklet}#page=${String(x.pages).split(/[–-]/)[0]}" target="_blank" rel="noopener">📖 Read “${esc(x.title)}” — booklet pages ${esc(x.pages)}</a>
+            <a class="ks2-booklet" href="${x.booklet || t.links.booklet}#page=${String(x.pages).split(/[–-]/)[0]}" target="_blank" rel="noopener">📖 Read “${esc(x.title)}” — booklet pages ${esc(x.pages)}</a>
             <h3>Key vocabulary</h3><p class="ks2-hint">Tap 🔊 to hear the word.</p>
             <div class="ks2-vocab">${x.vocab.map(v => `<div><strong><button type="button" class="ks2-say" data-say="${esc(v[0])}" aria-label="Play ${esc(v[0])}">🔊</button> ${esc(v[0])}</strong><span class="ks2-pos">${esc(v[1])}</span><span>${esc(v[2])}</span><span class="ks2-zhw">${esc(v[3])}</span></div>`).join("")}</div>
           </aside><div class="ks2-questions">${tq.map(q => questionHtml(t, q, ans, link)).join("")}</div></div></section>`;
@@ -197,12 +200,20 @@
     } else {
       body = `<section class="part-card"><div class="ks2-questions ks2-single">${qs.map(q => questionHtml(t, q, ans, esc)).join("")}</div></section>`;
     }
-    const lic = t.year >= 2015
-      ? `licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.`
-      : t.year === 2014
-        ? `licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/" target="_blank" rel="noopener">Open Government Licence v2.0</a>.`
+    const ogl = (v) => `licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/${v}/" target="_blank" rel="noopener">Open Government Licence v${v}.0</a>.`;
+    const third = isReading(t) ? " Reading texts are third-party copyright and are available in the official booklet." : "";
+    let credit;
+    if (t.lic === "qca" || t.lic === "qcda") {
+      const org = t.lic === "qca" ? "Qualifications and Curriculum Authority" : "Qualifications and Curriculum Development Agency";
+      credit = `Contains material from the ${t.year} national curriculum tests, © ${org} ${t.year}, reproduced for educational purposes with acknowledgement.${third}`;
+    } else {
+      const lic = t.year >= 2015 ? ogl(3)
+        : t.year === 2014 ? ogl(2)
+        : t.lic === "ogl" ? ogl(1)
         : `© Crown copyright (Queen’s Printer and Controller of HMSO ${t.year}), reproduced for non-commercial educational use as the test materials permit.`;
-    app.innerHTML = hero + body + `<p class="ks2-credit">Contains material developed by the Standards and Testing Agency for ${t.year} national curriculum assessments, ${lic}${isReading(t) ? " Reading texts are third-party copyright and are available in the official booklet." : ""}</p>`;
+      credit = `Contains material developed by the Standards and Testing Agency for ${t.year} national curriculum assessments, ${lic}${third}`;
+    }
+    app.innerHTML = hero + body + `<p class="ks2-credit">${credit}</p>`;
     return true;
   }
 
