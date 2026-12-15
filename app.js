@@ -85,7 +85,8 @@
       </div></section>
       <section class="board-section listening-section" id="ket-listening"><div><p class="eyebrow">A2 level</p><h2>KET Listening Tests</h2></div><div class="card-grid">${listeningCards("KET")}</div></section>
       <section class="board-section listening-section" id="pet-listening"><div><p class="eyebrow">B1 level</p><h2>PET Listening Tests</h2></div><div class="card-grid">${listeningCards("PET")}</div></section>
-      <section class="board-section listening-section" id="fce-listening"><div><p class="eyebrow">B2 level</p><h2>FCE Listening Tests</h2></div><div class="card-grid">${listeningCards("FCE")}</div></section>`;
+      <section class="board-section listening-section" id="fce-listening"><div><p class="eyebrow">B2 level</p><h2>FCE Listening Tests</h2></div><div class="card-grid">${listeningCards("FCE")}</div></section>
+      ${window.KS2 ? window.KS2.boardHtml() : ""}`;
   }
 
   // ---- Two-column reading layout (same idea as the listening tests):   ----
@@ -336,11 +337,12 @@
   function render() {
     const listening = currentListening();
     const exam = currentExam();
-    if (listening) listeningView(listening); else if (exam) examView(exam); else board();
+    const ks2 = !listening && !exam && window.KS2 && window.KS2.handles(location.hash) && window.KS2.view(app, resetButton);
+    if (listening) listeningView(listening); else if (exam) examView(exam); else if (!ks2) board();
     // Bigger text on every FCE screen (FCE reading tests, FCE listening tests, FCE board sections).
-    document.documentElement.classList.toggle("fce-large", !!listening || textLevel(exam) || /^#(fce|gept)-/.test(location.hash));
+    document.documentElement.classList.toggle("fce-large", !!listening || textLevel(exam) || !!ks2 || /^#(fce|gept|ks2)-/.test(location.hash));
     app.focus({preventScroll:true});
-    const section = !listening && !exam && /^#(fce-listening|pet-listening|ket-listening|fce-reading|pet-reading|gept-reading)$/.test(location.hash) ? document.querySelector(location.hash) : null;
+    const section = !listening && !exam && !ks2 && /^#(fce-listening|pet-listening|ket-listening|fce-reading|pet-reading|gept-reading|ks2-reading|ks2-spag)$/.test(location.hash) ? document.querySelector(location.hash) : null;
     if (section) section.scrollIntoView({block:"start"});
   }
   addEventListener("hashchange", render);
@@ -431,7 +433,7 @@
     const answers=load(stateKey(listening.id)); answers[questionNumber]=event.target.value.trim(); save(stateKey(listening.id),answers); listeningView(listening); document.querySelector(`#q-${questionNumber}`)?.scrollIntoView({block:"center"});
   });
   addEventListener("scroll", () => { if (!wordCard.hidden && document.querySelector(".lk.active") && Math.abs(scrollY - (+wordCard.dataset.y || 0)) > 80) { wordCard.hidden = true; document.querySelectorAll(".lk.active").forEach(b => b.classList.remove("active")); } }, {passive:true});
-  resetButton.addEventListener("click",()=>{const test=currentExam() || currentListening(); if(test && confirm(`Reset all answers for ${test.shortTitle}?`)){localStorage.removeItem(stateKey(test.id)); render();}});
+  resetButton.addEventListener("click",()=>{if(window.KS2 && window.KS2.current()){window.KS2.reset();return;}const test=currentExam() || currentListening(); if(test && confirm(`Reset all answers for ${test.shortTitle}?`)){localStorage.removeItem(stateKey(test.id)); render();}});
   document.querySelector("#fontToggle").addEventListener("click",()=>document.body.classList.toggle("large-text"));
   if (!location.hash) location.hash="#board"; else render();
 })();
