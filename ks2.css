@@ -1,0 +1,58 @@
+/* KS2 SATs Reading and Grammar & Punctuation (ks2.js) */
+.exam-card.ks2-r .level-pill{background:#fde3dc;color:#8a3420}
+.exam-card.ks2-g .level-pill{background:#e7e1f8;color:#47338a}
+.ks2-hero .ks2-links a{color:#fff;font-weight:700}
+.ks2-grid{grid-template-columns:minmax(280px,.8fr) minmax(0,1.4fr)}
+html.fce-large .ks2-grid{grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr)}
+.ks2-side{position:sticky;top:126px;max-height:calc(100vh - 140px);overflow:auto;background:#f4f7f2;border:1px solid var(--line);border-radius:16px;padding:16px}
+.ks2-side h3{margin:16px 0 2px;font-family:Georgia,serif}
+.ks2-booklet{display:block;padding:12px 14px;border-radius:12px;background:var(--teal-dark);color:#fff;text-decoration:none;font-weight:700}
+.ks2-booklet:hover{background:var(--teal)}
+.ks2-vocab{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:8px}
+.ks2-vocab>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;background:#fff;font-size:.88rem}
+.ks2-vocab strong{font-size:1rem}
+.ks2-vocab .ks2-pos{color:var(--muted);font-size:.8rem;align-self:center}
+.ks2-vocab span:nth-child(3){grid-column:1/-1;color:#425856}
+.ks2-vocab .ks2-zhw{grid-column:1/-1;font-weight:700;color:var(--teal-dark)}
+.ks2-say{border:0;background:#e2f3ec;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:.8rem}
+.ks2-questions{display:grid;gap:0}
+.ks2-single{max-width:900px;margin:auto}
+.ks2-q{display:grid;grid-template-columns:38px 1fr;gap:8px 12px;border-top:1px solid var(--line);padding:16px 0}
+.ks2-q:first-child{border-top:0}
+.ks2-q .q-number{width:auto;min-width:32px;padding:0 6px}
+.ks2-stem{margin:4px 0 10px;font-weight:600}
+.ks2-marks{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#eef1ec;color:var(--muted);font-size:.72rem;font-weight:700;vertical-align:2px}
+.ks2-hint{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+.ks2-opts{display:grid;gap:6px}
+.ks2-opt{display:flex;gap:10px;align-items:baseline;text-align:left;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #c8d3cd;background:#fff;color:var(--ink);cursor:pointer}
+.ks2-opt b{color:var(--teal)}
+.ks2-opt:hover:not([disabled]),.ks2-opt.sel{border-color:var(--teal);background:#e9f5f0}
+.right{background:#dff3e8 !important;border-color:#3d9a72 !important}
+.wrong{background:#fbe6e0 !important;border-color:var(--coral) !important}
+.ks2-table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden}
+.ks2-table th,.ks2-table td{border:1px solid var(--line);padding:7px 9px;text-align:center;font-size:.92rem}
+.ks2-table td:first-child{text-align:left}
+.ks2-table th{background:#f0f4ef;font-size:.8rem}
+.ks2-tick{width:34px;height:34px;border-radius:8px;border:1px solid #bfcac4;background:#fff;color:transparent;cursor:pointer;font-weight:800}
+.ks2-tick.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ks2-tick.right,.ks2-tick.wrong{color:var(--ink)}
+.ks2-rows{display:grid;gap:6px}
+.ks2-row{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ks2-row select,.ks2-row input{font:inherit;padding:6px 8px;border:1px solid #afbeb7;border-radius:8px;min-width:120px;background:#fff}
+.ks2-pick{line-height:2.3;margin:0}
+.ks2-w{font:inherit;border:2px solid transparent;background:none;padding:0 3px;border-radius:999px;cursor:pointer;color:var(--ink)}
+.ks2-w:hover:not([disabled]){background:#eef6f2}
+.ks2-w.sel{border-color:var(--teal);background:#e9f5f0}
+.ks2-write,.ks2-open{width:100%;font:inherit;padding:10px 12px;border:1px solid #afbeb7;border-radius:10px;background:#fff;resize:vertical}
+.ks2-check,.ks2-show,.ks2-self button{margin-top:10px;font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.ks2-show{background:#fff;color:var(--teal)}
+.ks2-self{display:flex;gap:6px;flex-wrap:wrap}
+.ks2-self button{margin-top:0;background:#fff;color:var(--teal)}
+.ks2-model,.ks2-fb{margin-top:10px;padding:10px 14px;border-radius:12px;background:#f4f7f2;border:1px dashed #b9c7c0;font-size:.92rem}
+.ks2-fb p,.ks2-model p{margin:4px 0}
+.ks2-fb .correct{color:var(--teal);font-weight:800}
+.ks2-fb .incorrect{color:var(--coral);font-weight:800}
+.ks2-zh{color:var(--teal-dark);font-weight:600}
+.ks2-credit{margin-top:30px;color:var(--muted);font-size:.8rem}
+@media(max-width:900px){.ks2-grid,html.fce-large .ks2-grid{grid-template-columns:1fr}.ks2-side{position:static;max-height:none}}
+@media(max-width:560px){.ks2-row{grid-template-columns:1fr}.ks2-q{grid-template-columns:1fr}.ks2-table th,.ks2-table td{padding:5px}}
